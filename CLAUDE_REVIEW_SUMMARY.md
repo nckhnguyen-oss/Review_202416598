@@ -6,7 +6,7 @@ SE_02 V2 `e0a5145963ce8bc26a521d2d77ab28cf4edae268` · SE_14 V2 `f7e18da00e584b8
 
 | Lỗi | Kiểm tra lần này | Đánh giá |
 |---|---|---|
-| UR01-A04-01 | Đối chiếu lại tài liệu | Đúng nhưng yếu. Nhóm có thể nói Sprint 2 là hồ sơ lịch sử. Đổi thành không chọn bảo vệ. |
+| UR01-A04-01 | Đối chiếu lại tài liệu | Đúng nhưng yếu. Nhóm có thể nói Sprint 2 là hồ sơ lịch sử. Không chọn bảo vệ. |
 | UR01-A03-02 | Đối chiếu lại tài liệu và code | Đúng nhưng yếu, chỉ là cách diễn đạt. |
 | UR01-A04-03 | Đối chiếu lại tài liệu | Đúng, ảnh hưởng nhỏ. |
 | UR04-B03-04 | Chạy lại, tái hiện | Chắc. Dễ làm tay. Giữ chọn bảo vệ. |
@@ -42,11 +42,21 @@ SE_02 V2 `e0a5145963ce8bc26a521d2d77ab28cf4edae268` · SE_14 V2 `f7e18da00e584b8
 
 ## 4. Chuẩn bị bảo vệ
 
-Lỗi được chọn bảo vệ: UR04-B03-04, UR04-B03-06, UR05-B01-08 và DR03-01-06. Mẫu Review Record ghi dùng AI khi giảng viên kiểm tra thì được 0 điểm quá trình, nên cần tự làm lại từng bước trước buổi bảo vệ.
+Mỗi nhóm chọn đúng 3 lỗi, ưu tiên lỗi bấm được trên giao diện, không cần script. Mẫu Review Record ghi dùng AI khi giảng viên kiểm tra thì được 0 điểm quá trình, nên cần tự làm lại từng bước trước buổi bảo vệ.
 
-- **UR04-B03-06 (dưới 1 phút):** BQL → căn hộ → cư dân đến từ tháng trước → Đặt chủ hộ → Bỏ chủ hộ → Chuyển đi với ngày hôm qua → bị từ chối.
-- **UR05-B01-08:** mở `UR-08-01` đến `UR-08-03` theo thứ tự, chỉ vào câu “Ghi lại dùng clientRequestId mới” trong payment-api.md.
-- **DR03-01-06 (dưới 3 phút):** tạo đơn có hạn giao sau vài phút, xác nhận, soạn xong, đợi quá hạn, lập vận đơn với hạn ngày mai → 409. Mở bản vá, chỉ điều kiện `orderDeadline > new Date()`.
+**SE_02 (User Review)**
+
+- **UR04-B03-04:** BQL → căn A101 → Khai báo mới, từ hôm nay → Lưu → Kết thúc hôm nay. Bảng hiện “Đã hủy, chưa có hiệu lực”, lịch sử ghi đã kết thúc.
+- **UR04-B03-06:** BQL → cư dân đến từ tháng trước → Đặt chủ hộ → Bỏ chủ hộ → Chuyển đi, chọn hôm qua → bị từ chối.
+- **UR04-B02-10:** BQL → A101 đăng ký xe máy 29H1-2345 → A102 đăng ký ô tô 29H-123.45 → báo trùng biển số.
+
+**SE_14 (Developer Review)**
+
+- **DR03-01-06 (L3, đã sửa):** chuẩn bị trước đơn có Hẹn giao sau vài phút, xác nhận, soạn xong, để quá hạn. Khi bảo vệ: Vận chuyển → chọn lô → hạn bàn giao ngày mai → Tạo vận đơn nháp → bị từ chối. Mở bản vá, chỉ điều kiện `orderDeadline > new Date()`.
+- **DR03-01-04:** chuẩn bị trước một vận đơn nháp và một đối tác đã ngừng hoạt động. Khi bảo vệ: mở vận đơn nháp → Đổi đối tác → vẫn chọn được đối tác đã ngừng, bấm Lưu mới báo lỗi.
+- **DR03-01-09:** mở cùng một đơn nháp ở hai cửa sổ (một cửa sổ ẩn danh). Cửa sổ B sửa số lượng 2 thành 200 và lưu. Cửa sổ A không tải lại, bấm Xác nhận và giữ hàng → đơn chốt 200.
+
+Lỗi không chọn vì khó trình bày trực tiếp: UR04-B02-07 và DR03-01-07 cần chạy đồng thời, UR05-B01-08 cần làm mất phản hồi mạng, DR03-01-02 cần gọi API.
 
 ## 5. Chạy lại
 
