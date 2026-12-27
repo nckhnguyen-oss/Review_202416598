@@ -38,7 +38,7 @@ SE_02 V2 `e0a5145963ce8bc26a521d2d77ab28cf4edae268` · SE_14 V2 `f7e18da00e584b8
 - **SE_14:** chạy ứng dụng thật. Migration áp bằng psql từ tệp SQL của nhóm.
 - **Minh chứng mới** nằm trên GitHub, chưa tải lên Drive.
 - Mã nguồn trong `WORKSPACE/SE_02` và `WORKSPACE/SE_14` không bị sửa.
-- Chưa gửi lỗi cho hai nhóm.
+- Phản hồi ngày 27/12/2026: SE_02 đồng ý 10/10, lỗi 09 được xem là giới hạn đã ghi nhận. SE_14 đồng ý 9/10, không đồng ý DR03-01-01.
 
 ## 4. Chuẩn bị bảo vệ
 

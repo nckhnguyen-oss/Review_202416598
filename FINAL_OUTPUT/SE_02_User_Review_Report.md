@@ -91,7 +91,7 @@ Mười lỗi được ghi nhận trên An Cư V2 gốc `e0a5145`. Năm lỗi đ
 | E-01 / CX-5-02 | **V1_RESOLVED_IN_V2 trong ca kiểm Enter.** Sửa phạm vi, gõ mã căn rồi nhấn Enter. Chromium xác nhận form chưa submit. Bấm Lưu mới cập nhật phạm vi. Ca này kiểm hành vi gây lỗi được nhóm mô tả. |
 | E-07 / F-02 / CX-8-01 | **V1_RESOLVED_IN_V2 trong ca kiểm in.** Chạy frontend V2 đã build với phản hồi API giả lập biên nhận hủy. Menu in không đưa ra phiếu cũ. Ctrl+P, Cmd+P và nút In đều đọc lại trước khi in. |
 
-Nguồn trạng thái cũ là báo cáo nhóm. Hai ca trên được tái kiểm trên V2. Báo cáo lỗi chưa gửi trực tiếp cho nhóm, nên chưa có phản hồi.
+Nguồn trạng thái cũ là báo cáo nhóm. Hai ca trên được tái kiểm trên V2. Ngày 27/12/2026, nhóm SE_02 phản hồi: đồng ý cả 10 lỗi. Với lỗi 09, nhóm đồng ý về hành vi nhưng xem là giới hạn đã ghi nhận ở CHANGELOG C-02. Nhóm dự định sửa ở bản cập nhật sau review.
 
 ## Checklist và minh chứng
 
