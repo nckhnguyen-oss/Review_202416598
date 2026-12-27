@@ -1,0 +1,76 @@
+FulfillOps V2 f7e18da00e584b84fbe18edd2d4c4b067abf1ccc
+Node 24.16.0 | PostgreSQL 16 riêng | NestJS và Vite chạy trên loopback.
+npm ci, npm run setup, npm run build, npm run check, npm run lint: thành công.
+Prisma migrate deploy và seed: thành công. API và proxy Vite: HTTP 200.
+
+DR-admin-tests
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+ℹ skipped 0
+
+DR-release-tests
+✔ TC-054 requires a reason for damaged returns and keeps good/damaged quantities separate (4.1446ms)
+✔ TC-054 reports every physical return including damaged goods and its reason (1.917ms)
+ℹ tests 81
+ℹ pass 81
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+✔ TC-054 warehouse page separates good and damaged returned quantities (70.3139ms)
+ℹ tests 65
+ℹ pass 65
+ℹ fail 0
+ℹ skipped 0
+✔ TC-034 TC-047 TC-102: legacy provenance, balance, snapshot and append-only history survive migration (31143.2609ms)
+✔ TC-054/058/059: damaged return does not increase stock and physically reconciled failure can close short (1458.5076ms)
+✔ TC-054: mixed-condition return on one line only restores eligible stock (1135.5107ms)
+✔ TC-054/055: origin return stays open after supplemental delivery and remains idempotent under concurrent over-return (1392.855ms)
+✔ TC-048: từ chối kiện đủ giữ READY, kiểm thiếu chuyển BLOCKED và tồn giữ nguyên (753.6686ms)
+✔ TC-035: hai người sửa cùng phiên bản khi có vận đơn nháp, chỉ một người lưu được (707.5857ms)
+✔ TC-035: sửa liên hệ sau khi đối tác từ chối, khóa sau bàn giao thành công (938.7105ms)
+✔ TC-035: sửa liên hệ và bàn giao cùng lúc không thể cùng thành công với dữ liệu cũ (800.1355ms)
+✔ TC-031: điều phối viên chọn kho thứ hai đủ hàng, bỏ qua kho ngừng hoạt động (1164.4037ms)
+✔ TC-034: hai đơn tranh tồn và lỗi ghi audit rollback xác nhận, lô, tác vụ và sổ tồn (2371.2896ms)
+✔ TC-035 QD-01: cho phép sửa liên hệ khi lập và hủy vận đơn nháp (2925.2668ms)
+✔ TC-035: sau xác nhận, khóa dòng hàng và từ chối sửa lẫn liên hệ với số lượng (919.6318ms)
+ℹ tests 58
+ℹ pass 58
+ℹ fail 0
+ℹ skipped 0
+
+DR-probe-base
+DR-T01 expected HTTP 409; actual HTTP 201; reserved 0 -> 1
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ skipped 0
+
+DR-probe-patch
+DR-T01 expected HTTP 409; actual HTTP 409; reserved 0 -> 0
+✔ DR-T01: waits for the previous supplemental handover result before another lot (8222.3321ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ skipped 0
+
+DR-regression
+✔ TC-054/058/059: damaged return does not increase stock and physically reconciled failure can close short (1220.6469ms)
+✔ TC-054: mixed-condition return on one line only restores eligible stock (1609.1699ms)
+✔ TC-054/055: origin return stays open after supplemental delivery and remains idempotent under concurrent over-return (2487.7651ms)
+DR-T01 expected HTTP 409; actual HTTP 409; reserved 0 -> 0
+✔ DR-T01: waits for the previous supplemental handover result before another lot (22153.5324ms)
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ skipped 0
+
+DR-ui-regression
+✔ TC-054 warehouse page separates good and damaged returned quantities (47.3966ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+ℹ skipped 0

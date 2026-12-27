@@ -1,0 +1,21 @@
+MÔI TRƯỜNG | SE_14 f7e18da00e584b84fbe18edd2d4c4b067abf1ccc | Node 24 | PostgreSQL 16.16 | NestJS thật
+GHI CHÚ | hai cặp đầu của D07 dùng phiên PostgreSQL ngoài giữ khóa sản phẩm để cố định thứ tự; 30 cặp sau chạy tự nhiên
+D06 | đơn dh-446c91-2 CONFIRMED, task READY, quá hạn giao | lập vận đơn, hạn bàn giao quá khứ, trước hạn đơn -> HTTP 409 HANDOVER_BUSINESS_DATE_PASSED
+D06 | đơn dh-446c91-2 CONFIRMED, task READY, quá hạn giao | lập vận đơn, hạn bàn giao +1 giờ -> HTTP 409 INVALID_HANDOVER_DEADLINE
+D06 | đơn dh-446c91-2 CONFIRMED, task READY, quá hạn giao | lập vận đơn, hạn bàn giao +3 ngày -> HTTP 409 INVALID_HANDOVER_DEADLINE
+D06 | sửa hạn giao của đơn đã xác nhận -> HTTP 409 ORDER_FULFILLMENT_LOCKED
+D06 | đơn dh-446c91-3: giao bù 3 sau hạn -> tạo lô HTTP 201, soạn READY, lập vận đơn HTTP 409 INVALID_HANDOVER_DEADLINE
+D06 | tồn giữ bị treo (chưa tính lô bù) = 6/49
+D06 | đối chứng: đơn CHƯA quá hạn, hạn bàn giao sau hạn giao -> HTTP 409 INVALID_HANDOVER_DEADLINE
+D06 | TÁI HIỆN ĐƯỢC
+D07 | bàn giao x điều chỉnh tồn (cùng SP, cùng kho) -> điều chỉnh HTTP 200; bàn giao HTTP 500 INTERNAL_ERROR; tồn 100/5 -> 90/5
+D07 | nhận hàng hoàn x điều chỉnh tồn (cùng SP, cùng kho) -> điều chỉnh HTTP 200; nhận hoàn HTTP 500 INTERNAL_ERROR; tồn 95/0 -> 90/0
+D07 | 30 cặp chạy song song không can thiệp: {"bàn giao 200":29,"điều chỉnh 200":30,"bàn giao 500":1}; pg_stat_database.deadlocks=3
+D07 | TÁI HIỆN ĐƯỢC
+D08 | giao hỏng 0/4 -> EXCEPTION; hoàn đủ + lô giao bù HELD -> EXCEPTION; lô bù READY -> EXCEPTION; lọc EXCEPTION=1, lọc READY_FOR_TRANSPORT=0
+D08 | TÁI HIỆN ĐƯỢC
+D09 | phiên A xem v1: 2 cái, 200000 đ, Hà Nội; phiên B lưu v2: 200 cái, 20000000 đ, Đà Nẵng
+D09 | phiên A SỬA từ v1 -> HTTP 409 CONCURRENT_UPDATE; phiên A XÁC NHẬN từ v1 -> HTTP 200, giữ 200 cái, tổng 20000000 đ; gửi kèm expected_version -> HTTP 422 VALIDATION_FAILED (API không nhận trường này)
+D09 | TÁI HIỆN ĐƯỢC
+D10 | đặt 6, giao 6, trạng thái DELIVERED | Phân bổ 10, Đã bàn giao 10, Đã hoàn 4
+D10 | TÁI HIỆN ĐƯỢC

@@ -1,0 +1,40 @@
+MÔI TRƯỜNG | SE_02 e0a5145963ce8bc26a521d2d77ab28cf4edae268 | MySQL 8.4.2 | bộ chạy mức service: controller, service, SQL nguyên văn V2; không phải Spring Boot thật
+
+== UR-06 · Không ghi được ngày chuyển đi thật vì mốc "đặt làm chủ hộ" đã gỡ hoặc đã sửa
+A. Cư dân #1004 ở từ 2026-11-27, chưa từng là chủ hộ
+A. BQL bấm nhầm Đặt chủ hộ rồi Bỏ chủ hộ ngay hôm nay → isHead=false
+A. Ghi chuyển đi thật 2026-12-24 → 400 VALIDATION_ERROR [movedOutOn] Ngày chuyển đi không được trước ngày đặt làm chủ hộ.
+A. Ngày duy nhất hệ thống nhận là hôm nay: movedOutOn=2026-12-27 (sai 3 ngày so với thực tế)
+Đối chứng: cư dân #1005 không bị bấm nhầm, cùng ngày 2026-12-24 → 200
+B. Tạo chủ hộ #1006, quên sửa ngày nên movedInOn=2026-12-27
+B. Sửa ngày chuyển đến theo QĐ-V2-10 → movedInOn=2026-10-28
+B. Ghi chuyển đi 2026-12-22 → 400 VALIDATION_ERROR [movedOutOn] Ngày chuyển đi không được trước ngày đặt làm chủ hộ.
+B. Lịch sử: PROFILE_UPDATED 2026-12-27; HEAD_ASSIGNED 2026-12-27; MOVED_IN 2026-12-27
+
+== UR-07 · Hai thao tác đồng thời làm ngày chuyển đến nằm sau ngày bắt đầu tạm vắng
+Đối chứng tuần tự: khai báo 2026-12-07 rồi sửa chuyển đến 2026-12-22 → 400 VALIDATION_ERROR [movedInOn] Ngày chuyển đến không được sau ngày bắt đầu khai báo tạm trú/tạm vắng đã có.
+Đồng thời, có cổng khóa: khai báo → 201; sửa ngày chuyển đến → 200
+CSDL: moved_in_on, starts_on, vi_phạm = 2026-12-22, 2026-12-07, 1
+Đua tự nhiên, không cổng khóa: 16/40 cặp request để lại dữ liệu vi phạm
+
+== UR-09 · Hai người cùng sửa chỉ số một căn: bản mở trước đè bản đúng, phát hành sai tiền
+Kế toán và BQL cùng mở bảng chỉ số: A101 = 100; API không trả version
+BQL đối chiếu công tơ, sửa A101 thành 180 → 200
+Kế toán, màn hình vẫn là 100, sửa thành 108 → 200; không có cảnh báo STALE_DATA
+Phát hành A101: 108 × 3000 = 324000 đ; theo số BQL đã lưu phải là 540000 đ
+Sửa lại sau phát hành → 409 ALREADY_ISSUED [-] Loại phí đã phát hành trong kỳ, không sửa chỉ số được nữa.
+Đối chứng QĐ-V2-07, sửa loại phí bằng phiên bản cũ → 409 STALE_DATA [-] Dữ liệu đã được người khác thay đổi. Vui lòng tải lại trước khi lưu.
+
+== UR-10 · Hai biển số khác nhau bị coi là trùng nên xe thứ hai không đăng ký được
+Xe máy biển 4 số 29H1-2345 ở A101 → 201 (lưu 29H1-2345)
+Ô tô biển 5 số 29H-123.45 ở A102 → 409 PLATE_EXISTS [plateNumber] Biển số đang được đăng ký cho xe khác.
+CSDL: 29H1-2345 → khóa 29H12345
+Đối chứng: ô tô 29H-123.46 → 201
+
+== CŨ UR04-B03-04 · Kết thúc hôm nay khai báo bắt đầu trong ngày
+end → 200 startsOn=2026-12-27 endsOn=2026-12-27; gọi cancel → 409 REGISTRATION_ALREADY_ENDED [-] Khai báo này đã được hủy.
+
+== CŨ UR03-B03-05 · API nhận ghi chú nhưng form ghi thu không có ô
+receipt.note = VCB-1; PaymentFormDialog.jsx chỉ có name=amount, paymentMethod
+
+XONG: các lỗi trên đều tái hiện.

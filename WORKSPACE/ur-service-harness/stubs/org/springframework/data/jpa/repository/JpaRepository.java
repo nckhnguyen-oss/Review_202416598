@@ -1,0 +1,1 @@
+package org.springframework.data.jpa.repository; import java.util.Optional; public interface JpaRepository<T, ID> { boolean existsById(ID id); Optional<T> findById(ID id); T saveAndFlush(T entity); void delete(T entity); void flush(); }

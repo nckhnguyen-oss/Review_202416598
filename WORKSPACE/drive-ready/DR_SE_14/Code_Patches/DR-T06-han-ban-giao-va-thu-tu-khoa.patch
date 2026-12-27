@@ -1,0 +1,41 @@
+diff --git a/backend/src/modules/reconciliation/reconciliation.service.ts b/backend/src/modules/reconciliation/reconciliation.service.ts
+index f21e630..db8934f 100644
+--- a/backend/src/modules/reconciliation/reconciliation.service.ts
++++ b/backend/src/modules/reconciliation/reconciliation.service.ts
+@@ -435,7 +435,11 @@ export class ReconciliationService {
+         if (line.eligible_quantity > 0)
+           inventoryLines.push({ productId: item.orderItem.productId, quantity: line.eligible_quantity });
+       }
+-      for (const productId of [...new Set(inventoryLines.map((line) => line.productId))].sort())
++      const productIds = [...new Set(inventoryLines.map((line) => line.productId))].sort();
++      // Cùng thứ tự khóa kho -> sản phẩm -> tồn với InventoryService.setInventory để không deadlock.
++      await tx.$queryRaw`SELECT id FROM warehouses WHERE id = ${preliminary.allocation.warehouseId}::uuid FOR SHARE`;
++      await tx.$queryRaw`SELECT id FROM products WHERE id = ANY(${productIds}::uuid[]) ORDER BY id FOR SHARE`;
++      for (const productId of productIds)
+         await tx.$queryRaw`SELECT id FROM inventories WHERE warehouse_id = ${preliminary.allocation.warehouseId}::uuid AND product_id = ${productId}::uuid FOR UPDATE`;
+       const receipt = await tx.returnReceipt.create({
+         data: {
+diff --git a/backend/src/modules/transport/carrier-shipment.service.ts b/backend/src/modules/transport/carrier-shipment.service.ts
+index 8883674..7b59abe 100644
+--- a/backend/src/modules/transport/carrier-shipment.service.ts
++++ b/backend/src/modules/transport/carrier-shipment.service.ts
+@@ -201,7 +201,8 @@ export class CarrierShipmentService {
+     due: Date,
+     orderDeadline: Date | null,
+   ): void {
+-    if (orderDeadline && due >= orderDeadline) {
++    // Đơn đã quá hạn giao vẫn phải bàn giao hoặc giao bù được; lúc đó chỉ còn yêu cầu hạn bàn giao ở tương lai.
++    if (orderDeadline && orderDeadline > new Date() && due >= orderDeadline) {
+       throw apiError(
+         409,
+         "INVALID_HANDOVER_DEADLINE",
+@@ -773,6 +774,9 @@ export class CarrierShipmentService {
+         const lines = [...quantities]
+           .map(([productId, quantity]) => ({ productId, quantity }))
+           .sort((a, b) => a.productId.localeCompare(b.productId));
++        // Cùng thứ tự khóa kho -> sản phẩm -> tồn với InventoryService.setInventory để không deadlock.
++        await tx.$queryRaw`SELECT id FROM warehouses WHERE id = ${before.allocation.warehouse.id}::uuid FOR SHARE`;
++        await tx.$queryRaw`SELECT id FROM products WHERE id = ANY(${lines.map((line) => line.productId)}::uuid[]) ORDER BY id FOR SHARE`;
+         for (const line of lines) {
+           await tx.$queryRaw`SELECT id FROM inventories WHERE warehouse_id = ${before.allocation.warehouse.id}::uuid AND product_id = ${line.productId}::uuid FOR UPDATE`;
+         }

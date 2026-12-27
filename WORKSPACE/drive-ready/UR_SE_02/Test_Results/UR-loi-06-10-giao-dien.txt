@@ -1,0 +1,28 @@
+MÔI TRƯỜNG | SE_02 e0a5145963ce8bc26a521d2d77ab28cf4edae268 | MySQL 8.4.2 | bộ chạy mức service: controller, service, SQL nguyên văn V2; không phải Spring Boot thật
+== UR-08
+POST ghi thu, mã req-5b33c19e-f817-445b-9a9d-802e3a136ee9 → máy chủ trả 201  (phản hồi bị mất)
+ẢNH | UR-08-01-mat-phan-hoi.png
+Kế toán xem lịch sử, thấy ghi nhầm CASH nên hủy lần thu, rồi ghi lại bằng TRANSFER
+POST ghi thu, mã req-5b33c19e-f817-445b-9a9d-802e3a136ee9 → máy chủ trả 409 DUPLICATE_PAYMENT_REQUEST
+Giao diện: Lần thu này đã được ghi trước đó. Đừng thu lại: hãy tải lại số dư và lịch sử để xem biên nhận.
+ẢNH | UR-08-02-huy-roi-ghi-lai-bi-bao-da-thu.png
+Mã lần ghi lại trùng mã lần đã hủy: true
+Số dư thật: đã thu 0, còn nợ 490000, UNPAID
+ẢNH | UR-08-03-khoan-van-chua-thu.png
+== UR-06
+POST move-out {"movedOutOn":"2026-12-24","version":2} → 400 Ngày chuyển đi không được trước ngày đặt làm chủ hộ.
+Giao diện: Vui lòng kiểm tra ngày chuyển đi. Ngày chuyển đi không được trước ngày chuyển đến.
+ẢNH | UR-06-01-da-bo-chu-ho-van-bi-chan-chuyen-di.png
+Dữ liệu: isHead=false, status=ACTIVE
+== UR-07
+Đua tự nhiên: vi phạm ở cặp thứ 1
+ẢNH | UR-07-01-chuyen-den-sau-ngay-tam-vang.png
+ẢNH | UR-07-02-khai-bao-tam-vang.png
+== UR-09
+ẢNH | UR-09-01-BQL-luu-180.png
+Màn hình Kế toán mở trước vẫn hiện 100
+ẢNH | UR-09-02-KeToan-de-108-khong-canh-bao.png
+CSDL: A101 = 108.00; BQL vẫn thấy 180
+== UR-10
+Giao diện: Biển số đang được đăng ký cho xe khác.
+ẢNH | UR-10-01-bien-so-khac-bi-bao-trung.png

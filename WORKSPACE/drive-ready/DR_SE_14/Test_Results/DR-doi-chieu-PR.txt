@@ -1,0 +1,93 @@
+PR #11 · merge SHA do GitHub trả 57a5b56 · diff tích hợp local 57a5b56
+https://github.com/naclnacloh2o-blip/fulfillops/pull/11/files
+Tác giả GitHub: giaotn. Người merge: naclnacloh2o-blip. GitHub reviews: 0.
+ frontend/src/features/catalog/catalog-api.ts | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
++  reference_id: string | null;
+-  listMovements: (warehouseId: string, productId: string, page = 1) =>
++  listMovements: (
++    warehouseId: string,
++    productId: string,
++    params: {
++      page?: number;
++      movement_type?: string;
++      from?: string;
++      to?: string;
++    } = {},
++  ) =>
+-      `/api/warehouses/${encodeURIComponent(warehouseId)}/inventory/${encodeURIComponent(productId)}/movements?page=${page}&page_size=20`,
++      `/api/warehouses/${encodeURIComponent(warehouseId)}/inventory/${encodeURIComponent(productId)}/movements?${query({
++        page: params.page ?? 1,
++        page_size: 20,
++        movement_type: params.movement_type,
++        from: params.from,
++        to: params.to,
++      })}`,
+
+PR #19 · merge SHA do GitHub trả 54d2151 · diff tích hợp local 7d79216
+https://github.com/naclnacloh2o-blip/fulfillops/pull/19/files
+Tác giả GitHub: dyaz1011. Người merge: naclnacloh2o-blip. GitHub reviews: 0.
+ backend/src/modules/orders/orders.service.ts    | 36 ++++++++++++++++++++++--
+ backend/src/modules/orders/orders.validation.ts | 37 +++++++++++++++++++++----
+ 2 files changed, 66 insertions(+), 7 deletions(-)
++import { fulfillmentStatus, outcomeSelect } from "./fulfillment-status";
+-    if (query.import_batch_id !== undefined && role !== "COORDINATOR") {
++    if ((query.import_batch_id || query.fulfillment_status || query.expected_delivery_at) && role !== "COORDINATOR") {
+-        "Chỉ điều phối viên được tra cứu đơn theo lô import.",
++        "Chỉ điều phối viên được lọc theo lô nhập, kết quả hoặc hạn giao.",
++    if (query.expected_delivery_at) {
++      where.expectedDeliveryAt = {
++        gte: query.expected_delivery_at,
++        lt: new Date(query.expected_delivery_at.getTime() + 86_400_000),
++      };
++    }
++    if (query.fulfillment_status) {
++      // Compute the same outcome as progress before paging. Bound memory for large imports.
++      let total = 0;
++      const items: OrderListItemResponse[] = [];
++      let offset = 0;
++      for (;;) {
++        const batch = await this.database.order.findMany({
++          where, orderBy: [{ createdAt: "desc" }, { id: "asc" }],
++          skip: offset, take: 250, select: { ...ORDER_LIST_SELECT, ...outcomeSelect },
++        });
++        for (const row of batch) {
++          if (fulfillmentStatus(row) !== query.fulfillment_status) continue;
++          if (total >= skip && items.length < query.page_size) {
++            items.push(projectOrderListItem(row, role));
++          }
++          total++;
++        }
++        if (batch.length < 250) break;
++        offset += batch.length;
++      }
++      return { items, pagination: { page: query.page, page_size: query.page_size,
++        total_items: total, total_pages: Math.ceil(total / query.page_size) } };
++    }
++          reason: input.reason,
++        reason: `Kho ${warehouseId} đã giữ đủ hàng cho toàn bộ đơn.`,
++    "fulfillment_status",
++    "expected_delivery_at",
++  const outcome = query.fulfillment_status;
++  if (outcome !== undefined && (typeof outcome !== "string" ||
++    !["CANCELLED", "CLOSED_SHORT", "DELIVERED", "IN_TRANSIT", "PARTIALLY_DELIVERED",
++      "EXCEPTION", "READY_FOR_TRANSPORT", "PREPARING", "UNALLOCATED"].includes(outcome))) {
++    throw apiError(400, "INVALID_QUERY", "Kết quả thực hiện không hợp lệ.");
++  }
++  const day = query.expected_delivery_at;
++  let start: Date | undefined;
++  if (day !== undefined) {
++    if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
++        !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) {
++      throw apiError(400, "INVALID_QUERY", "Hạn giao không hợp lệ.");
++    }
++    start = new Date(day + "T00:00:00+07:00");
++  }
++    ...(outcome ? { fulfillment_status: outcome } : {}),
++    ...(start ? { expected_delivery_at: start } : {}),
+-  const listQuery = validateListOrdersQuery(query);
+-  if (listQuery.status !== undefined || listQuery.q !== undefined || listQuery.import_batch_id !== undefined) {
++  if (Object.keys(query).some((key) => key !== "page" && key !== "page_size")) {
+-  return { page: listQuery.page, page_size: listQuery.page_size };
++  const {
+

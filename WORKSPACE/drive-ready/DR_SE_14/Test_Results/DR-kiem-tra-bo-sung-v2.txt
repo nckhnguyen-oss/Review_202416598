@@ -1,0 +1,40 @@
+FulfillOps V2 · f7e18da00e584b84fbe18edd2d4c4b067abf1ccc
+Kiem tra bo sung tren V2 goc (PostgreSQL 16 + NestJS + Vite + Chromium) · 27/12/2026 (ICT)
+
+1. Cac ca uu tien dat tren V2 goc (PASS):
+- AC-11.1 (Ma don tu nhap khi suggest-code tre 1.5s): giu nguyen ma tu nhap tren form va trong don da luu.
+- Loc don theo ngay Viet Nam (23:59 ICT vs 00:01 ICT) + ket qua giao + phan trang: tach dung 2026-12-27 va 2026-12-28.
+- AC-21.2 (tren lo READY): doi tac tu choi giu READY va giu ton; kiem thieu chuyen BLOCKED.
+- AC-25.1-25.2 (Dong don giao thieu): khong co chung cu mat bi chan 409; du chung cu ghi CLOSED_SHORT va giu nguyen ton.
+- AC-25.3 (Nhan hang hoan lo cu sau khi don DELIVERED): cho phep ghi phieu hoan HTTP 201.
+
+2. Bon phat hien moi xac minh tren V2 goc f7e18da (ngoai loi L3 DR03-01-01 da sua):
+- 202416598-DR03-01-02 (L2): CarrierShipmentService.rejectHandover cho phep tu choi ban giao khi task con PENDING (200) va chuyen IN_PROGRESS -> BLOCKED du chua READY, khong tang shipment.version.
+  https://github.com/naclnacloh2o-blip/fulfillops/blob/f7e18da/backend/src/modules/transport/carrier-shipment.service.ts#L859-L936
+- 202416598-DR03-01-03 (L2): ProductsService.update tat san pham (active=false) im lang HTTP 200 khong canh bao 409 CATALOG_CONFIRMATION_REQUIRED khi van don HANDED_OVER dang giao va ton kho da tru ve 0 (trai AC-07.4 va khac WarehousesService).
+  https://github.com/naclnacloh2o-blip/fulfillops/blob/f7e18da/backend/src/modules/products/products.service.ts#L59-L72
+- 202416598-DR03-01-04 (L2): CarrierHandoverPanel.tsx muc 'Chinh sua / Doi cho van don nhap' cho chon doi tac da tat (khong disabled, khong nhan 'Doi tac da tat'), bam luu moi bao loi 409.
+  https://github.com/naclnacloh2o-blip/fulfillops/blob/f7e18da/frontend/src/features/transport/CarrierHandoverPanel.tsx#L764-L780
+  Anh: DR-F04-doi-tac-da-tat-trong-sua-van-don.png
+- 202416598-DR03-01-05 (L2): PartnerAdminPage.tsx (/admin/carriers) thieu giao dien sua ten doi tac van chuyen du AC-04.1 yeu cau va backend PATCH /api/admin/carriers/:id ho tro.
+  https://github.com/naclnacloh2o-blip/fulfillops/blob/f7e18da/frontend/src/features/admin/PartnerAdminPage.tsx#L50-L65
+  Anh: DR-F05-quan-ly-doi-tac-thieu-sua-ten.png
+
+Ghi nhan nho them (khong tinh vao 5 loi chinh): OrdersPage.tsx cot kiem tra kha nang dap ung dat tieu de 'Ton hien tai' nhung hien thi available_quantity (ton kha dung). Anh: DR-F06-ton-hien-tai-vs-kha-dung.png.
+
+--- Log chay truc tiep tren V2 goc ---
+CHECK-P2-TZ | 2026-12-27 items=dh-tz-before-a1508f57 (total=1); 2026-12-28 items=dh-tz-after-a1508f57 (total=1)
+CHECK-P3-READY-REFUSE | status=200, task=READY, stock={"quantity":20,"reserved_quantity":2,"version":2}->{"quantity":20,"reserved_quantity":2,"version":2}
+CHECK-P3-READY-SHORT | status=200, task=BLOCKED, shipmentVersionBefore=1 after=1
+FINDING-SE14-02-PENDING | handover=409(WAREHOUSE_TASK_NOT_READY), rejectHandoverOnPENDING=200, versionBefore=1 versionAfter=1, lastAudit={"action":"CARRIER_HANDOVER_REJECTED","actor_id":"6ce5b97d-ab77-448b-a8fa-34a861733c84","reason":"Tu choi ban giao du task van PENDING chua soan hang","created_at":"2026-12-27T05:52:55.289Z"}
+FINDING-SE14-02-INPROG | rejectHandoverOnIN_PROGRESS=200, taskAfter=BLOCKED, shipVersionBefore=1 shipVersionAfter=1
+FINDING-SE14-03 | After handover stock={"quantity":0,"reserved_quantity":0,"version":3} shipment=HANDED_OVER | PATCH /warehouses active=false -> HTTP 409 (CATALOG_CONFIRMATION_REQUIRED) | PATCH /products active=false (NO ack) -> HTTP 200 (active=false)
+CHECK-P4-CLOSESHORT | withoutLosses=409(CLOSE_SHORT_BLOCKED) | withLosses=201(outcome=CLOSED_SHORT) | stock={"quantity":0,"reserved_quantity":0,"version":3}
+CHECK-P5-AC25.3 | orderOutcome=DELIVERED | recordReturnOnOldLot=201
+CHECK-P1-AC11.1 | suggestResolved=true valueAfterLateSuggest=dh-custom-a1508f57 savedHeader="Mã đơn: dh-custom-a1508f57"
+FINDING-SE14-06-AVAIL | Warehouse actual DB stock: on_hand=21, reserved=8, available=13 | UI column header="Tồn hiện tại" displays="13"
+FINDING-SE14-04-UI | Create dropdown inactive option={"text":"CAR_OFF_A1508F57 · Doi tac tam tat a1508f57 — Đối tác đã tắt","disabled":true} | Edit dropdown inactive option={"text":"CAR_OFF_A1508F57 · Doi tac tam tat a1508f57","disabled":false}
+FINDING-SE14-04-SUBMIT | Submitting inactive carrier from Edit Draft dropdown returned alert: "Carrier đã ngừng hoạt động."
+FINDING-SE14-05-UI | /admin/carriers action buttons for CAR_ON_A1508F57 = ["Ngừng hoạt động"] (no Edit/Rename control!)
+FINDING-SE14-05-API | Direct PATCH /api/admin/carriers/30b76054-46a6-454b-9bb3-3835860d118c {name} -> HTTP 200, name="Doi tac da doi ten a1508f57" (backend supports editing name, UI omits it)
+ALL SE_14 EXTRA CHECKS COMPLETED

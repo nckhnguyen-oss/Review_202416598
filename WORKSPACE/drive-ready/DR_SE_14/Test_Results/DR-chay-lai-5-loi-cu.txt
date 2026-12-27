@@ -1,0 +1,15 @@
+CHECK-P2-TZ | 2026-12-27 items=dh-tz-before-16765fd1 (total=1); 2026-12-28 items=dh-tz-after-16765fd1 (total=1)
+CHECK-P3-READY-REFUSE | status=200, task=READY, stock={"quantity":20,"reserved_quantity":2,"version":2}->{"quantity":20,"reserved_quantity":2,"version":2}
+CHECK-P3-READY-SHORT | status=200, task=BLOCKED, shipmentVersionBefore=1 after=1
+FINDING-SE14-02-PENDING | handover=409(WAREHOUSE_TASK_NOT_READY), rejectHandoverOnPENDING=200, versionBefore=1 versionAfter=1, lastAudit={"action":"CARRIER_HANDOVER_REJECTED","actor_id":"a4402a4c-d301-4f66-82cb-959143f5154b","reason":"Tu choi ban giao du task van PENDING chua soan hang","created_at":"2026-12-27T07:03:10.287Z"}
+FINDING-SE14-02-INPROG | rejectHandoverOnIN_PROGRESS=200, taskAfter=BLOCKED, shipVersionBefore=1 shipVersionAfter=1
+FINDING-SE14-03 | After handover stock={"quantity":0,"reserved_quantity":0,"version":3} shipment=HANDED_OVER | PATCH /warehouses active=false -> HTTP 409 (CATALOG_CONFIRMATION_REQUIRED) | PATCH /products active=false (NO ack) -> HTTP 200 (active=false)
+CHECK-P4-CLOSESHORT | withoutLosses=409(CLOSE_SHORT_BLOCKED) | withLosses=201(outcome=CLOSED_SHORT) | stock={"quantity":0,"reserved_quantity":0,"version":3}
+CHECK-P5-AC25.3 | orderOutcome=DELIVERED | recordReturnOnOldLot=201
+CHECK-P1-AC11.1 | suggestResolved=true valueAfterLateSuggest=dh-custom-16765fd1 savedHeader="Mã đơn: dh-custom-16765fd1"
+FINDING-SE14-06-AVAIL | Warehouse actual DB stock: on_hand=21, reserved=8, available=13 | UI column header="Tồn hiện tại" displays="13"
+FINDING-SE14-04-UI | Create dropdown inactive option={"text":"CAR_OFF_16765FD1 · Doi tac tam tat 16765fd1 — Đối tác đã tắt","disabled":true} | Edit dropdown inactive option={"text":"CAR_OFF_16765FD1 · Doi tac tam tat 16765fd1","disabled":false}
+FINDING-SE14-04-SUBMIT | Submitting inactive carrier from Edit Draft dropdown returned alert: "Carrier đã ngừng hoạt động."
+FINDING-SE14-05-UI | /admin/carriers action buttons for CAR_ON_16765FD1 = ["Ngừng hoạt động"] (no Edit/Rename control!)
+FINDING-SE14-05-API | Direct PATCH /api/admin/carriers/ce548000-ae8a-4c65-8caa-6811eba4355e {name} -> HTTP 200, name="Doi tac da doi ten 16765fd1" (backend supports editing name, UI omits it)
+ALL SE_14 EXTRA CHECKS COMPLETED

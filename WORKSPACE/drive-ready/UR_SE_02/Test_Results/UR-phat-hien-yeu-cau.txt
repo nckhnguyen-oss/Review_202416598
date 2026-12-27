@@ -1,0 +1,17 @@
+An Cư V2 · e0a5145963ce8bc26a521d2d77ab28cf4edae268
+Biên bản đối chiếu yêu cầu của reviewer · 27/12/2026 (ICT)
+
+UR01-A04-01 · Quy tắc làm tròn
+AC-S2-04.5 dự kiến lỗi với số lẻ và không phát hành. Q-S2-03 và AC-S3-11.1 hiện hành yêu cầu HALF_UP. Ví dụ tài liệu: 62,50 × 7.001 = 437.562,50, làm tròn 437.563 đ. Test Java previewAndIssueUseTheSameRoundedAmount đạt trên V2.
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/docs/sprint-2/acceptance.md#ac-s2-04-5
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/docs/sprint-3/user-stories.md#ac-s3-11-1
+
+UR01-A03-02 · Cận tháng có thể tạo kỳ
+QĐ-V2-11 mô tả “trong vòng 12 tháng tới”. Hợp đồng POST /periods ghi “không quá 12 tháng tới”. BillingConfigService.createPeriod chỉ từ chối tháng sau mốc hiện tại +12. Hướng dẫn thiếu diễn đạt rõ kỳ quá khứ có được nhập.
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/docs/final/SRS.md
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/backend/src/main/java/com/example/backend/billing/BillingConfigService.java#L195-L209
+
+UR01-A04-03 · Ràng buộc sửa ngày chuyển đến
+Hướng dẫn và SRS không nói bỏ qua khai báo đã hủy. QĐ-V2-10 trong CHANGELOG nói không được sau khai báo sớm nhất chưa hủy. Khi khai báo đầu tiên đã hủy, hai cách diễn đạt cho kết luận khác nhau về ngày chuyển đến hợp lệ.
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/docs/final/huong-dan-su-dung.md#quản-lý-cư-dân
+https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/CHANGELOG.md#3-quyết-định-nghiệp-vụ-mới

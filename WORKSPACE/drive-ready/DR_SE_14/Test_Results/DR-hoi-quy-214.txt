@@ -1,0 +1,10 @@
+== SE_14 f7e18da V2 gốc
+ℹ fail 0;ℹ pass 6;ℹ tests 6;
+ℹ fail 0;ℹ pass 81;ℹ tests 81;
+ℹ fail 0;ℹ pass 4;ℹ pass 65;ℹ tests 4;ℹ tests 65;
+ℹ fail 0;ℹ pass 58;ℹ tests 58;
+== SE_14_patch f7e18da bản sao + DR-T06
+ℹ fail 0;ℹ pass 6;ℹ tests 6;
+ℹ fail 0;ℹ pass 81;ℹ tests 81;
+ℹ fail 0;ℹ pass 4;ℹ pass 65;ℹ tests 4;ℹ tests 65;
+ℹ fail 0;ℹ pass 58;ℹ tests 58;

@@ -1,0 +1,12 @@
+MÔI TRƯỜNG | bản sao f7e18da + DR-T06
+D06 | đơn dh-462fe4-2 CONFIRMED, task READY, quá hạn giao | lập vận đơn, hạn bàn giao quá khứ, trước hạn đơn -> HTTP 409 HANDOVER_BUSINESS_DATE_PASSED
+D06 | đơn dh-462fe4-2 CONFIRMED, task READY, quá hạn giao | lập vận đơn, hạn bàn giao +1 giờ -> HTTP 201
+D06 | sửa hạn giao của đơn đã xác nhận -> HTTP 409 ORDER_FULFILLMENT_LOCKED
+D06 | đơn dh-462fe4-3: giao bù 3 sau hạn -> tạo lô HTTP 201, soạn READY, lập vận đơn HTTP 201
+D06 | tồn giữ bị treo (chưa tính lô bù) = 6/49
+D06 | đối chứng: đơn CHƯA quá hạn, hạn bàn giao sau hạn giao -> HTTP 409 INVALID_HANDOVER_DEADLINE
+D06 | ĐÚNG SAU SỬA
+D07 | bàn giao x điều chỉnh tồn (cùng SP, cùng kho) -> điều chỉnh HTTP 200; bàn giao HTTP 200; tồn 100/5 -> 85/0
+D07 | nhận hàng hoàn x điều chỉnh tồn (cùng SP, cùng kho) -> điều chỉnh HTTP 200; nhận hoàn HTTP 201; tồn 95/0 -> 93/0
+D07 | 30 cặp chạy song song không can thiệp: {"bàn giao 200":30,"điều chỉnh 200":30}; pg_stat_database.deadlocks=0
+D07 | ĐÚNG SAU SỬA

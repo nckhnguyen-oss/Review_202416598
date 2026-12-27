@@ -1,0 +1,88 @@
+An Cu V2 e0a5145963ce8bc26a521d2d77ab28cf4edae268
+Java 25/Maven verify 364/364 | Node 24/frontend 191/191 | API-mode build succeeded
+Browser and API checks used a disposable MySQL 8.4 database on loopback.
+
+UR-independent-run
+PASS TC-S3-01 | two logins, issued A101 490000, MySQL ledger empty
+UR-T01 partial 123456 PASS | expected = actual (201, (1, '123456', '366544'))
+UR-T02 decimal amount PASS | expected = actual (400, (1, '123456', '366544'))
+UR-T03 one VND above balance PASS | expected = actual (409, (1, '123456', '366544'))
+UR-T04 exact remaining amount PASS | expected = actual (201, (2, '490000', '0'))
+UR-T05 first receipt after settlement PASS | expected = actual ('366544', '123456', 2)
+UR-T06 positive amount after settlement PASS | expected = actual (409, (2, '490000', '0'))
+
+UR-e2e-run
+TC-S2-11/12: created and edited fee/rate, read back, overlap error bound to field
+TC-S2-13: bulk creation, filtered scope edit and persisted targets
+HT.03.2 · E-05: stale scope returned 409 STALE_DATA, reload merged both changes, cancel kept A101
+TC-S2-14: accountant viewed real data and could not write UI/API; persisted config unchanged
+TC-S2-03/05/16: browser preview, publish A101 490000, persisted snapshots, duplicate rejection and isolated second period
+TC-S2-15: BQL rejected outdated confirmation, recalculated after rate change and then published
+E-10: Chromium and MySQL verified the current warning and reconfirmation after issuance
+REG-S2-01: November shows one A101 row; October reload fetched and restored both original snapshots
+TC-S2-17: network failure/retry, mobile layout, Sprint 1 A101 list regression
+Hardening: billing delete explanation, malformed DTO recovery and server-side logout
+PASS TC-S3-01 UI | demo_ketoan | 2026-10 / DEMO-AREA / A101 / 490000
+PASS TC-S3-01 UI | demo_bql | 2026-10 / DEMO-AREA / A101 / 490000
+PASS Sprint 3 Chromium | A101 partial, excess blocked, paid, two receipts, BQL read-only
+
+UR-sprint2-run
+TC-S2-03 preview A101 70 × 7000 = 490000; no rows written
+TC-S2-06/07 no session -> 401; invalid period -> 400; still zero rows
+TC-S2-03/04/05 persisted 2 rows; concurrent 201/409; repeat 409; records unchanged
+TC-S2-01/04/06 fixed 120000; both roles issued; second period independent
+
+UR-flow-run
+PASS TC-S3-01 | two logins, issued A101 490000, MySQL ledger empty
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-11 | missing records
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-05 | HTTP 401 UNAUTHENTICATED | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-05 | HTTP 401 UNAUTHENTICATED | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-05 | HTTP 403 FORBIDDEN | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-06 | HTTP 400 VALIDATION_ERROR | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-06 | HTTP 400 VALIDATION_ERROR | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-06 | HTTP 400 VALIDATION_ERROR | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-06 | HTTP 400 VALIDATION_ERROR | ledger unchanged
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+PASS TC-S3-06 | HTTP 400 VALIDATION_ERROR | ledger unchanged
+API + MySQL | PARTIALLY_PAID | paid=300000 remaining=190000 receipts=1
+PASS TC-S3-02 | first payment
+API + MySQL | PARTIALLY_PAID | paid=300000 remaining=190000 receipts=1
+PASS TC-S3-03 | HTTP 409 PAYMENT_EXCEEDS_BALANCE | ledger unchanged
+API + MySQL | PARTIALLY_PAID | paid=300000 remaining=190000 receipts=1
+PASS TC-S3-07 | HTTP 409 DUPLICATE_PAYMENT_REQUEST | ledger unchanged
+API + MySQL | PARTIALLY_PAID | paid=300000 remaining=190000 receipts=1
+PASS TC-S3-07 | HTTP 409 DUPLICATE_PAYMENT_REQUEST | ledger unchanged
+API + MySQL | PAID | paid=490000 remaining=0 receipts=2
+PASS TC-S3-04/09 | settled, both roles read two distinct receipts
+API + MySQL | PAID | paid=490000 remaining=0 receipts=2
+PASS TC-S3-03 | HTTP 409 PAYMENT_EXCEEDS_BALANCE | ledger unchanged
+PASS HT3.03 | close, void once, preserve second payment, recollect by transfer
+
+UR-race-retry
+PASS TC-S3-01 | two logins, issued A101 490000, MySQL ledger empty
+API + MySQL | UNPAID | paid=0 remaining=490000 receipts=0
+API + MySQL | PARTIALLY_PAID | paid=300000 remaining=190000 receipts=1
+PASS TC-S3-08 | distinct sessions and keys, one payment
+PASS HT3.03 | concurrent void, balance restored once, recollection
+PASS readings and issue race | 12 rounds without a server error
+
+UR-F02
+PASS F-02 | Menu in không ra phiếu cũ; Ctrl+P, Cmd+P và nút in đều đọc lại trước khi in.
+
+UR-F16-F17
+PASS F-16 | Đổi tên không bật lại phí người khác vừa ngừng
+PASS F-16 | Ô người dùng đã sửa được giữ qua hai lần tải lại
+PASS F-17 | Hai người cùng thêm căn thì giữ cả hai
+PASS F-17 | Căn người dùng bỏ vẫn bỏ, căn người khác thêm vẫn còn qua hai lần tải lại
+PASS F-17 | Phí và căn vừa được tạo hiện trong form và lưu được
+PASS F-16 F-17

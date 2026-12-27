@@ -1,0 +1,38 @@
+An Cu V2 · e0a5145963ce8bc26a521d2d77ab28cf4edae268
+Kiem thu bo sung tren V2 goc (Docker ancu:review-202416598-e0a5145 + MySQL 8.4 + Chromium) · 27/12/2026 (ICT)
+
+1. Kiem tra bo sung cac luong uu tien (PASS):
+- Bao cao va xuat CSV (US-S3-07): loc PARTIALLY_PAID xuat dung 1 dong A101 (490000 / 150000 / 340000), loc rong xuat dung 1 dong tieu de UTF-8 BOM.
+- Thu tien va huy lan thu sau khi dong ky (US-S3-06): dong ky 2026-10 (200), Ke toan thu 40.000 d (201) roi huy lan thu (200), bao cao va cong no khop 150.000 d / 340.000 d.
+- Ngay ket thuc dot dong gop (QD-V2-12): ngay Viet Nam 2026-12-27; dot endsOn=2026-12-27 ghi nhan HTTP 201; dot endsOn=2026-12-26 bi chan HTTP 409 CAMPAIGN_ENDED.
+
+2. Phat hien 202416598-UR04-B03-04 · Ket thuc hom nay khai bao bat dau trong ngay bi hien 'Da huy, chua co hieu luc':
+- Can cu: QD-V2-08, QD-V2-09 (SRS §3.2, CHANGELOG §3) va huong-dan-su-dung.md §2.2.
+- Ma nguon V2 goc:
+  https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/backend/src/main/java/com/example/backend/apartment/ResidentRegistrationService.java#L142-L155
+  https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/frontend/src/components/registrationStatus.js#L10-L35
+- Anh minh chung: UR-F04-01-dang-hieu-luc.png, UR-F04-02-bi-hien-da-huy.png
+
+3. Phat hien 202416598-UR03-B03-05 · Form 'Ghi nhan thu tien' thieu o nhap Ghi chu (note) so voi huong dan su dung va API/bien nhan:
+- Can cu: huong-dan-su-dung.md §3.3 ('them ghi chu neu can'), payment-api.md (truong note tuy chon), ReceiptModal.jsx (hien dong Ghi chu).
+- Ma nguon V2 goc:
+  https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/frontend/src/components/payment/PaymentFormDialog.jsx#L101-L155
+  https://github.com/chantrangcong0-boop/SE_Project/blob/e0a5145/docs/final/huong-dan-su-dung.md#L79-L85
+- Anh minh chung: UR-F05-01-form-thieu-ghi-chu.png, UR-F05-02-bien-nhan-ghi-chu-trong.png
+
+--- Log chay truc tiep tren V2 goc ---
+SETUP | Period 2026-10 (id=1, status=OPEN) has 1 receivables: A101:DEMO-AREA:490000
+FINDING-SE02-05 | PaymentFormDialog labels=["Số tiền thu (đồng)","Phương thức thanh toán"] controls=[{"tag":"INPUT","name":"amount","id":"_r_3_-amount"},{"tag":"SELECT","name":"paymentMethod","id":"_r_3_-method"}]
+FINDING-SE02-05 | UI POST /payments payload={"amountVndExact":"100000","clientRequestId":"req-4fbf0287-c98e-4a07-a9e8-5cc7590c7bf4","paymentMethod":"TRANSFER"} status=201 paymentId=1
+FINDING-SE02-05 | ReceiptModal displays Ghi chú = "Không có"
+FINDING-SE02-05 | Direct API POST with note -> receipt.note = "CK ma giao dich VCB-12345" (backend supports note, UI omits it)
+CHECK-1-REPORTS | Filtered PARTIALLY_PAID CSV lines=2: ["Kỳ,Căn hộ,Loại phí,Phải thu,Đã thu,Còn nợ,Trạng thái","2026-10,A101,DEMO-AREA,490000,150000,340000,Thu một phần"]
+CHECK-1-REPORTS | Empty filter CSV lines=1: ["Kỳ,Căn hộ,Loại phí,Phải thu,Đã thu,Còn nợ,Trạng thái"]
+CHECK-2-CLOSE | Closed period 2026-10 -> {"periodCode":"2026-10","status":"CLOSED"}
+CHECK-2-CLOSE | Collect after close=201, Void after close=200, report paid=150000 remaining=340000
+CHECK-3-DONATION | ICT today=2026-12-27, endsOn=today -> HTTP 201, endsOn=2026-12-26 -> HTTP 409 (CAMPAIGN_ENDED)
+FINDING-SE02-04 | Created registration id=1 startsOn=2026-12-27 endsOn=null (defaultStart=2026-12-27)
+FINDING-SE02-04 | BEFORE end: period="27/12/2026 → chưa rõ" status="Đang hiệu lựcKết thúc hôm nay"
+FINDING-SE02-04 | POST /registrations/1/end status=200 payload={"endedOn":"2026-12-27"} resp={"id":1,"startsOn":"2026-12-27","endsOn":"2026-12-27"}
+FINDING-SE02-04 | AFTER end: notice="Đã kết thúc khai báo.", period="Dự kiến từ 27/12/2026", status="Đã hủy, chưa có hiệu lực", topHistory="27/12/2026 Cư dân mẫu A101-01 · Kết thúc tạm trú/tạm vắng · Kết thúc tạm vắng"
+ALL SE_02 EXTRA CHECKS COMPLETED

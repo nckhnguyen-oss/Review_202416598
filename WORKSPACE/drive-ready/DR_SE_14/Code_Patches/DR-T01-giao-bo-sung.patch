@@ -1,0 +1,36 @@
+diff --git a/backend/src/modules/reconciliation/reconciliation.service.ts b/backend/src/modules/reconciliation/reconciliation.service.ts
+index f21e630..14d7695 100644
+--- a/backend/src/modules/reconciliation/reconciliation.service.ts
++++ b/backend/src/modules/reconciliation/reconciliation.service.ts
+@@ -557,7 +557,8 @@ export class ReconciliationService {
+           "SUPPLEMENT_BLOCKED",
+           "Đơn chưa có lô gốc để đối soát giao bổ sung.",
+         );
+-      const awaitingResult = roots.some((lot) =>
++      const awaitingResult = order.allocations.some((lot) =>
++        (lot.originAllocationId === null || lot.shipments[0]?.status === "HANDED_OVER") &&
+         lot.items.some((item) => item.deliveryResultLines.length === 0),
+       );
+       const awaitingReturn = progress.lots.some((lot) =>
+diff --git a/frontend/src/features/reconciliation/ReconciliationPage.tsx b/frontend/src/features/reconciliation/ReconciliationPage.tsx
+index 1bc45bd..e0b722b 100644
+--- a/frontend/src/features/reconciliation/ReconciliationPage.tsx
++++ b/frontend/src/features/reconciliation/ReconciliationPage.tsx
+@@ -251,6 +251,8 @@ export function ReconciliationPage({ role }: { role: Role }) {
+   const originLot = order?.lots.find((lot) => lot.origin_allocation_id === null);
+   const waitingForResult = !originLot || originLot.lines.some(
+     (line) => line.warehouse_held_quantity > 0 || line.in_transit_quantity > 0,
++  ) || order?.lots.some((lot) =>
++    lot.origin_allocation_id !== null && lot.lines.some((line) => line.in_transit_quantity > 0),
+   );
+   const hasPendingSupplement = order?.items.some((item) => item.supplemental_in_process_quantity > 0);
+   const canAddLot = order?.items.some((item) => item.supplemental_available_quantity > 0);
+@@ -401,7 +403,7 @@ export function ReconciliationPage({ role }: { role: Role }) {
+                 ))}
+               </details>
+               {order.fulfillment_outcome === "OPEN" && waitingForResult && (
+-                <p>Chờ kết quả giao hàng lần đầu để đối soát.</p>
++                <p>Chờ kết quả của lô đã bàn giao để đối soát.</p>
+               )}
+               {order.fulfillment_outcome === "OPEN" && !waitingForResult && canAddLot && (
+                 <form className="management-form" onSubmit={(event) => void submitSupplement(event)}>

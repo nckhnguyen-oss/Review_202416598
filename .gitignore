@@ -1,0 +1,29 @@
+# OS & Office temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.xlsx
+~$*.docx
+~$*.pptx
+
+# Secrets & private runtime logs
+.env
+.env.*
+WORKSPACE/*-private.log
+WORKSPACE/*-api.log
+WORKSPACE/*-api-err.log
+WORKSPACE/*-ui.log
+WORKSPACE/*-ui-err.log
+WORKSPACE/DR-ui-*.log
+
+# Local caches, binary tools, Python cache
+WORKSPACE/__pycache__/
+WORKSPACE/npm-cache/
+WORKSPACE/pip-cache/
+WORKSPACE/video-tools/
+*.pyc
+
+# Cloned target repositories (re-clone cleanly from upstream SHAs documented in CLAUDE_HANDOFF_GUIDE.md)
+WORKSPACE/SE_02/
+WORKSPACE/SE_14/
+WORKSPACE/SE_14_patch/
